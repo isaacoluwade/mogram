@@ -1,0 +1,47 @@
+mogram: 1
+id: web-scaling
+name: Web service scaling
+description: How the web service grows from three instances to five and comes back to three.
+
+sources:
+  replicas: { path: autoscaling.yaml, section: replicas, lines: 3-5, status: declared }
+  scale-out: { path: autoscaling.yaml, section: scale_out, lines: 6-8, status: declared }
+  scale-in: { path: autoscaling.yaml, section: scale_in, lines: 9-11, status: declared }
+
+components:
+  users: { type: users, label: Users, external: true }
+  balancer: { type: load-balancer, label: Load balancer, source: replicas }
+  web: { type: server, label: Web service, scale: { min: 3, max: 8 }, source: replicas }
+
+connections:
+  requests: { from: users, to: balancer, kind: request, label: Requests, source: replicas }
+  spread: { from: balancer, to: web, kind: request, label: Spread across instances, source: replicas }
+
+stories:
+  scale:
+    title: What happens to the web service when traffic grows?
+    answer: >-
+      Two instances are added to the three that are running, which keep serving while the new
+      ones start. When traffic falls the newest two are removed, so the original three are the
+      ones that remain. The steps are paced for reading: nothing here says how long starting
+      or stopping an instance takes.
+    steps:
+      - name: steady
+        send: [requests, spread]
+        set: { web: { copies: 3 } }
+        source: replicas
+        say: Three instances share the traffic.
+      - name: grow
+        send: [requests, spread]
+        set: { web: { copies: 5, ready: 3 } }
+        source: scale-out
+        illustrative: true
+        say: Traffic grows and two more instances start. The three that were running keep serving.
+      - name: ready
+        set: { web: { ready: 5 } }
+        source: scale-out
+        say: The two new instances are ready. Five now share the traffic.
+      - name: shrink
+        set: { web: { copies: 3 } }
+        source: scale-in
+        say: Traffic falls and the newest two are removed. The original three remain.

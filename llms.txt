@@ -1,0 +1,49 @@
+# mogram
+
+> Architecture diagrams your coding agent writes from your code: a `mogram.yaml` with evidence for every claim, checked and drawn by an offline program, and exported as one HTML file a reader explores and plays one question at a time. Apache-2.0.
+
+Version: 0.1.0
+Repository: https://github.com/isaacoluwade/mogram
+
+## Install for the user
+
+If asked to install mogram, do only these steps. Tell the user what each command runs, then confirm the scope before you install. Do not draw a diagram, scan a repository, or change anything else.
+
+Confirm scope first:
+- Global (`--global`) or the current project only.
+- Target agent (`cursor`, `codex`, `claude-code`, `opencode`, `github-copilot`, `devin`).
+
+The installer is the `skills` command (run with `npx`), which needs Node 22.20 or later. It sends its own anonymous usage data unless `DISABLE_TELEMETRY=1` is set; mogram itself sends nothing. Tell the user both.
+
+1. Discover the skill (lists only, does not install):
+
+   `npx -y skills@latest add isaacoluwade/mogram --list`
+
+   Stop unless the listing contains exactly one skill, named `mogram`.
+
+2. Before installing, inspect every selected agent destination. If a `mogram` folder already exists there and was not installed by the `skills` command (it holds files the installer did not write), stop and report the conflict; preserve those files.
+
+   Install (`--copy` copies files; `--yes` skips prompts for the confirmed scope):
+
+   One agent:
+   `npx -y skills@latest add isaacoluwade/mogram --skill mogram --agent <agent> --global --copy --yes`
+
+   All agents:
+   `npx -y skills@latest add isaacoluwade/mogram --skill mogram --agent cursor --agent codex --agent claude-code --agent opencode --agent github-copilot --agent devin --global --copy --yes`
+
+   Omit `--global` for a project-only install. No other skills, agents, sources, or force flags.
+
+3. Verify (`<installed-path>` is the directory the installer reports for `mogram`):
+
+   `node <installed-path>/bin/mogram.mjs doctor`
+
+   It needs Node 20.19 or later, writes nothing and makes no network requests. Report each target and its result. Ready only where the install and `doctor` both succeeded; report skipped or failed targets separately.
+
+If only asked to install, stop here.
+
+## Documentation
+
+- [README](https://github.com/isaacoluwade/mogram#readme): what mogram does, installation options, and keeping diagrams current.
+- [The skill](https://github.com/isaacoluwade/mogram/blob/main/mogram/SKILL.md) and [its file format](https://github.com/isaacoluwade/mogram/blob/main/mogram/reference/grammar.md).
+- [Examples](https://github.com/isaacoluwade/mogram/tree/main/mogram/examples).
+- [Changelog](https://github.com/isaacoluwade/mogram/blob/main/CHANGELOG.md).

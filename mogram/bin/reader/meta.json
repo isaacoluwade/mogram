@@ -1,0 +1,21 @@
+{
+  "script": {
+    "bytes": 1085233,
+    "gzip": 352314
+  },
+  "styles": {
+    "bytes": 37455,
+    "gzip": 8337
+  },
+  "contents": {
+    "@mogram/core": 371122,
+    "react-dom": 209975,
+    "@mogram/render": 152595,
+    "@mogram/reader": 119630,
+    "yaml": 97775,
+    "@mogram/icons": 71110,
+    "@dagrejs/dagre": 50236,
+    "react": 8481,
+    "scheduler": 3713
+  }
+}

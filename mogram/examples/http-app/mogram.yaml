@@ -1,0 +1,25 @@
+mogram: 1
+id: notes
+name: Notes app
+description: A browser saves a note through one API and one database.
+
+sources:
+  create: { path: app.py, symbol: create_note, lines: 4-7, status: implemented }
+
+components:
+  browser: { type: browser, label: Browser, external: true }
+  api: { type: api, label: Notes API, source: create }
+  db: { type: database, label: Notes, source: create }
+
+connections:
+  save-note: { from: browser, to: api, kind: request, label: Save note, source: create }
+  insert: { from: api, to: db, kind: write, label: Insert note, source: create }
+
+stories:
+  save:
+    title: When is a note saved?
+    answer: Before the API answers. It commits the insert, then returns 201.
+    steps:
+      - { name: ask, send: save-note, say: The browser sends a new note. }
+      - { name: insert, send: insert, set: { db: committed }, say: The API inserts the note and commits. }
+      - { name: answer, reply: { save-note: "201" }, say: The API answers 201 once the note is saved. }

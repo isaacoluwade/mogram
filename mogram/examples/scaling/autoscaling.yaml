@@ -1,0 +1,11 @@
+# How the web service scales. Read by the platform; nothing here says how long a step takes.
+service: web
+replicas:
+  min: 3
+  max: 8
+scale_out:
+  when: average CPU above 60%
+  add: 2
+scale_in:
+  when: average CPU below 30%
+  remove: newest first

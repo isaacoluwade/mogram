@@ -1,0 +1,93 @@
+{
+  "weights": [400, 500, 600, 700],
+  "fonts": {
+    "inter": {
+      "file": "inter-latin-wght-normal.woff2",
+      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "static": {
+        "400": {
+          "file": "static/inter-400.ttf",
+          "sha256": "b8cf89940b73f84e5588f9cbedc9f3a094a83556a7faa8472eabc232eb5af0c8"
+        },
+        "500": {
+          "file": "static/inter-500.ttf",
+          "sha256": "dd0b4e9df075b2ebc03d2d7978ce2a7aed39a9dd68901ea6621572da1bc583dc"
+        },
+        "600": {
+          "file": "static/inter-600.ttf",
+          "sha256": "0d180bcdd748cea98db945d2940664e1c040871b9ecce6f18dfc36c2e5d38b18"
+        },
+        "700": {
+          "file": "static/inter-700.ttf",
+          "sha256": "e340b70b530d24989fc5b53404284d4a0193d7210893b4ad52da117a1c5d9f7e"
+        }
+      }
+    },
+    "geist": {
+      "file": "geist-latin-wght-normal.woff2",
+      "sha256": "19f9c92546aa300c312235e3125af1b81394d8db9a4bc4a425cd5b641d2d54e1",
+      "static": {
+        "400": {
+          "file": "static/geist-400.ttf",
+          "sha256": "621a8fdcb0e7509f9369e8819cdb9681aac1ffa0ae9bc142a51f35356827f7d0"
+        },
+        "500": {
+          "file": "static/geist-500.ttf",
+          "sha256": "5c9b2388a2632811ace8170ef350b591d165227e5796e473b057f15e11794962"
+        },
+        "600": {
+          "file": "static/geist-600.ttf",
+          "sha256": "84c79aa4c34141f72b96bb7934e5379ac0ef2572e1a012196a03a0c5935d8946"
+        },
+        "700": {
+          "file": "static/geist-700.ttf",
+          "sha256": "7fb2c7727744ac1fbb52a12604ad1127ca0ddde6bf3036d8abdd7dfd3c4dcdf2"
+        }
+      }
+    },
+    "instrument": {
+      "file": "instrument-sans-latin-wght-normal.woff2",
+      "sha256": "2ee17598a98d8a59e4df8152d015bec9ab8e4d5672cc0ab42bef806b568e3971",
+      "static": {
+        "400": {
+          "file": "static/instrument-400.ttf",
+          "sha256": "ffeba1111ea94df7797eecee35558bf7217f73d99d1027e982d0bd8f93fe5cd4"
+        },
+        "500": {
+          "file": "static/instrument-500.ttf",
+          "sha256": "2de70e59991c11413d0f850936f47512bb3348d24e0d558866906133fdba7df6"
+        },
+        "600": {
+          "file": "static/instrument-600.ttf",
+          "sha256": "3222f65351c60b78fc0ecd9dfadde4e08b02aba47fdc70e77eecdfc271e6c626"
+        },
+        "700": {
+          "file": "static/instrument-700.ttf",
+          "sha256": "8f55c529bc0eeb8cffec887f7a0b232d042a7135eace6c56d24592e4c4b4f6df"
+        }
+      }
+    },
+    "mono": {
+      "file": "geist-mono-latin-wght-normal.woff2",
+      "sha256": "684ad5b531f81d43c1e8c7038262d5db7cdc1f68006e04d6c7769efa8d33c8cc",
+      "static": {
+        "400": {
+          "file": "static/mono-400.ttf",
+          "sha256": "2bb28094c2e3da1f8cdd9760c6f0a3f0a6b71ee3070beab5a177a52c6eba5fa2"
+        },
+        "500": {
+          "file": "static/mono-500.ttf",
+          "sha256": "0230577f091d252f7d109c7904eb8679c89ae12d1ab763e31e52b7cf66058282"
+        },
+        "600": {
+          "file": "static/mono-600.ttf",
+          "sha256": "58ea02c6abcac51ee25b4736942baa6d4f0912456af486c56dd6e38c95c0637f"
+        },
+        "700": {
+          "file": "static/mono-700.ttf",
+          "sha256": "12100aee7afc03ec6d55fca7f575ca34f4997570df52b7c6ff4bad5df81ac1dd"
+        }
+      }
+    }
+  }
+}

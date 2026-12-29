@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "mogram",
+  "owner": {
+    "name": "Isaac Oluwade",
+    "url": "https://github.com/isaacoluwade"
+  },
+  "metadata": {
+    "description": "The mogram plugin for Claude Code: the mogram skill and its program."
+  },
+  "plugins": [
+    {
+      "name": "mogram",
+      "description": "Architecture diagrams your coding agent writes from your code: a mogram.yaml with evidence for every claim, checked and drawn by an offline program, and exported as one HTML file a reader explores and plays one question at a time.",
+      "source": "./",
+      "homepage": "https://github.com/isaacoluwade/mogram",
+      "repository": "https://github.com/isaacoluwade/mogram",
+      "license": "Apache-2.0",
+      "category": "development",
+      "keywords": [
+        "architecture",
+        "diagrams",
+        "sequence",
+        "workflow",
+        "code-analysis",
+        "documentation",
+        "offline",
+        "html"
+      ]
+    }
+  ]
+}

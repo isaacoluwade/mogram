@@ -1,0 +1,75 @@
+{
+  "fonts": [
+    {
+      "font": "inter",
+      "name": "Inter",
+      "licence": "OFL-1.1",
+      "copyright": ["Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)"]
+    },
+    {
+      "font": "geist",
+      "name": "Geist",
+      "licence": "OFL-1.1",
+      "copyright": [
+        "Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)"
+      ]
+    },
+    {
+      "font": "instrument",
+      "name": "Instrument Sans",
+      "licence": "OFL-1.1",
+      "copyright": [
+        "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)"
+      ]
+    },
+    {
+      "font": "mono",
+      "name": "Geist Mono",
+      "licence": "OFL-1.1",
+      "copyright": [
+        "Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)"
+      ]
+    }
+  ],
+  "icons": [
+    {
+      "library": "aws",
+      "name": "AWS Architecture Icons",
+      "licence": "used under its owner's terms; marks are its owner's",
+      "copyright": []
+    },
+    {
+      "library": "azure",
+      "name": "Microsoft Azure architecture icons",
+      "licence": "used under its owner's terms; marks are its owner's",
+      "copyright": []
+    },
+    {
+      "library": "gcp",
+      "name": "Google Cloud product icons",
+      "licence": "used under its owner's terms; marks are its owner's",
+      "copyright": []
+    },
+    {
+      "library": "generic",
+      "name": "Lucide icons",
+      "licence": "ISC; MIT for the icons from Feather",
+      "copyright": [
+        "Copyright (c) 2026 Lucide Icons and Contributors",
+        "Copyright (c) 2013-present Cole Bemis"
+      ]
+    },
+    {
+      "library": "k8s",
+      "name": "Kubernetes icons",
+      "licence": "Apache-2.0 or CC-BY-4.0",
+      "copyright": []
+    },
+    {
+      "library": "tool",
+      "name": "Tool logos",
+      "licence": "CC0-1.0; logos are trademarks of their owners",
+      "copyright": []
+    }
+  ]
+}

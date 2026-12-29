@@ -1,0 +1,80 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    name: ${{ matrix.os }}, Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Validate, render and export every example
+        shell: bash
+        run: |
+          set -euo pipefail
+          node mogram/bin/mogram.mjs --version
+          node mogram/bin/mogram.mjs doctor
+          out="$RUNNER_TEMP/mogram"
+          mkdir -p "$out"
+          for file in mogram/examples/*/mogram.yaml; do
+            name="$(basename "$(dirname "$file")")"
+            echo "::group::$name"
+            node mogram/bin/mogram.mjs validate "$file"
+            node mogram/bin/mogram.mjs render "$file" --out "$out/$name.png"
+            node mogram/bin/mogram.mjs export "$file" --format html --out "$out/$name.html"
+            echo "::endgroup::"
+          done
+      - name: Diff, review and freshness in a temporary repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          mogram="$PWD/mogram/bin/mogram.mjs"
+          node "$mogram" diff mogram/examples/orders-before mogram/examples/orders
+          repo="$RUNNER_TEMP/repo"
+          mkdir -p "$repo"
+          cp mogram/examples/orders/* "$repo/"
+          cd "$repo"
+          export GIT_AUTHOR_NAME=ci GIT_AUTHOR_EMAIL=ci@example.com
+          export GIT_COMMITTER_NAME=ci GIT_COMMITTER_EMAIL=ci@example.com
+          git init -q -b main
+          git add -A
+          git commit -q -m first
+          node "$mogram" reviewed mogram.yaml
+          git commit -q -am reviewed
+          node "$mogram" check mogram.yaml --freshness --strict
+          echo "# a change" >> orders.py
+          git commit -q -am changed
+          if node "$mogram" check mogram.yaml --freshness --strict; then
+            echo "check --freshness --strict passed after a change in scope"
+            exit 1
+          fi
+          node "$mogram" diff --since HEAD~1 mogram.yaml
+      - name: Preview serves the page and the project
+        shell: bash
+        run: node .github/scripts/preview.mjs mogram/examples/orders/mogram.yaml
+      - name: The skill folder runs on its own, copied anywhere
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp -R mogram "$RUNNER_TEMP/alone"
+          node "$RUNNER_TEMP/alone/bin/mogram.mjs" doctor
+          node "$RUNNER_TEMP/alone/bin/mogram.mjs" render "$RUNNER_TEMP/alone/examples/two-region/mogram.yaml" --out "$RUNNER_TEMP/alone.png"
+      - name: The skill installs from this folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          node mogram/bin/mogram.mjs skill --install "$RUNNER_TEMP/installed/mogram"
+          node "$RUNNER_TEMP/installed/mogram/bin/mogram.mjs" validate mogram/examples/orders/mogram.yaml

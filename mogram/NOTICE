@@ -1,0 +1,64 @@
+mogram
+Copyright 2026 Isaac Oluwade
+https://github.com/isaacoluwade/mogram
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). This applies to mogram's own
+code and text: SKILL.md, reference/, examples/, bin/mogram.mjs apart from the libraries
+bundled in it, and bin/reader/ apart from the libraries bundled in it.
+
+This repository also carries other people's work, each under its own terms:
+
+Libraries bundled in bin/mogram.mjs (their own notices, as they ship them, are in
+bin/mogram.mjs.LEGAL.txt)
+
+- @dagrejs/dagre 3.1.5, MIT; Copyright (c) 2012-2014 Chris Pettitt (bin/licenses/lib-dagrejs-dagre.txt)
+- react 19.3.0, MIT; Copyright (c) Meta Platforms, Inc. and affiliates. (bin/licenses/lib-react.txt)
+- react-dom 19.3.0, MIT; Copyright (c) Meta Platforms, Inc. and affiliates. (bin/licenses/lib-react-dom.txt)
+- yaml 2.9.1, ISC; Copyright Eemeli Aro <eemeli@gmail.com> (bin/licenses/lib-yaml.txt)
+
+Libraries bundled in bin/reader/reader.js (minified without their comments: these are their
+notices)
+
+- @dagrejs/dagre 3.1.5, MIT; Copyright (c) 2012-2014 Chris Pettitt (bin/licenses/lib-dagrejs-dagre.txt)
+- react 19.3.0, MIT; Copyright (c) Meta Platforms, Inc. and affiliates. (bin/licenses/lib-react.txt)
+- react-dom 19.3.0, MIT; Copyright (c) Meta Platforms, Inc. and affiliates. (bin/licenses/lib-react-dom.txt)
+- scheduler 0.28.0, MIT; Copyright (c) Meta Platforms, Inc. and affiliates. (bin/licenses/lib-scheduler.txt)
+- yaml 2.9.1, ISC; Copyright Eemeli Aro <eemeli@gmail.com> (bin/licenses/lib-yaml.txt)
+
+Fonts (bin/fonts/)
+
+- Inter, OFL-1.1; Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) (bin/licenses/font-inter.txt)
+- Geist, OFL-1.1; Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font) (bin/licenses/font-geist.txt)
+- Instrument Sans, OFL-1.1; Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) (bin/licenses/font-instrument-sans.txt)
+- Geist Mono, OFL-1.1; Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git) (bin/licenses/font-geist-mono.txt)
+
+bin/fonts/*.woff2 are the variable fonts as their authors publish them (Latin subsets, from
+Fontsource). bin/fonts/static/*.ttf are instances derived from them for drawing PNGs: each
+pins one weight (400 to 700) and leaves out kerning, contextual alternates and ligatures. They
+are Modified Versions under the OFL and are distributed under the same licence, with the
+same copyright notices. None of these fonts' licences names a Reserved Font Name, so the
+instances keep their family names (Inter, Geist, Geist Mono, Instrument Sans), as the OFL
+allows. They are not sold on their own.
+
+PNG writer (bin/resvg.wasm), under the Mozilla Public License 2.0
+
+- resvg, by Yevhenii Reizner, and resvg-js, by yisibl, compiled to WebAssembly
+  (@resvg/resvg-wasm 2.6.2).
+  Licence: bin/licenses/resvg-MPL-2.0.txt. Source: https://github.com/yisibl/resvg-js
+  (and https://github.com/linebender/resvg).
+
+Icons (bin/icons.json.gz)
+
+- AWS Architecture Icons, used under its owner's terms; marks are its owner's (bin/licenses/icons-aws-LICENSE-NOTICE.md)
+- Microsoft Azure architecture icons, used under its owner's terms; marks are its owner's (bin/licenses/icons-azure-LICENSE-NOTICE.md)
+- Google Cloud product icons, used under its owner's terms; marks are its owner's (bin/licenses/icons-gcp-LICENSE-NOTICE.md)
+- Lucide icons, ISC; MIT for the icons from Feather; Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis (bin/licenses/icons-generic-LICENSE)
+- Kubernetes icons, Apache-2.0 or CC-BY-4.0 (bin/licenses/icons-k8s-LICENSE-NOTICE.md)
+- Tool logos, CC0-1.0; logos are trademarks of their owners (bin/licenses/icons-tool-NOTICE.md)
+
+Trademarks
+
+AWS, Amazon Web Services, Microsoft Azure, Google Cloud, Kubernetes, and the names and logos
+of the tools among the Simple Icons logos are trademarks of their respective owners. They are
+used only to identify those products in diagrams. Their use does not imply any affiliation
+with or endorsement by their owners, and mogram is not endorsed by any of them.

@@ -1,0 +1,8 @@
+# Text files are checked out with LF everywhere, so the program reads the same bytes on every
+# system; everything else is binary.
+* text=auto eol=lf
+*.gz binary
+*.wasm binary
+*.woff2 binary
+*.ttf binary
+*.png binary

@@ -1,0 +1,113 @@
+mogram: 1
+id: ledger-failover
+name: Ledger failover
+description: How the ledger service moves from its east region to its west region, by the runbook.
+
+sources:
+  topology: { path: RUNBOOK.md, section: Topology, lines: 3-5, status: documented }
+  detection: { path: RUNBOOK.md, section: Detection, lines: 7-9, status: documented }
+  failover: { path: RUNBOOK.md, section: Failover, lines: 11-19, status: documented }
+  in-flight: { path: RUNBOOK.md, section: Writes in flight, lines: 21-23, status: documented }
+  recovery: { path: RUNBOOK.md, section: Recovery, lines: 25-32, status: documented }
+
+containers:
+  east: { type: region, label: East, source: topology }
+  west: { type: region, label: West, source: topology }
+
+components:
+  users: { type: users, label: Users, external: true }
+  router: { type: router, label: Traffic router, source: failover }
+  api-east: { type: api, label: Ledger API, in: east, source: topology }
+  db-east: { type: database, label: East database (primary), in: east, source: topology }
+  api-west: { type: api, label: Ledger API, in: west, source: topology }
+  db-west: { type: database, label: West database (replica), in: west, source: topology }
+  monitor: { type: monitor, label: Health monitor, source: detection }
+  operator: { type: user, label: On-call operator, external: true, source: failover }
+
+connections:
+  requests: { from: users, to: router, kind: request, label: Requests, source: topology }
+  to-east: { from: router, to: api-east, kind: request, label: Route to east, source: topology }
+  to-west: { from: router, to: api-west, kind: request, label: Route to west, source: failover }
+  write-east: { from: api-east, to: db-east, kind: write, label: Write, source: topology }
+  write-west: { from: api-west, to: db-west, kind: write, label: Write, source: failover }
+  replicate: { from: db-east, to: db-west, kind: replicate, label: Replicate, source: topology }
+  probe: { from: monitor, to: api-east, kind: observe, label: Probe every 10 s, source: detection }
+  page: { from: monitor, to: operator, kind: publish, label: Page, source: detection }
+  promote: { from: operator, to: db-west, kind: provision, label: Promote, source: failover }
+  switch: { from: operator, to: router, kind: provision, label: Switch traffic, source: failover }
+  rebuild: { from: operator, to: db-east, kind: provision, label: Rebuild as replica, show: hidden, source: recovery }
+  replicate-back: { from: db-west, to: db-east, kind: replicate, label: Replicate, show: hidden, source: recovery }
+
+stories:
+  failover:
+    title: What happens when the east region is unavailable?
+    answer: >-
+      Nothing changes by itself. The monitor pages the on-call operator, and the west database
+      stays read-only until the operator confirms promotion. The runbook does not establish what
+      happened to writes that east had accepted and not yet replicated.
+    steps:
+      - { name: normal, send: [requests, to-east], source: topology, say: Requests go to the east region. }
+      - { name: replicating, send: [write-east, replicate], source: topology, say: East accepts the write and copies it to west a little later. }
+      - name: outage
+        set: { api-east: down, db-east: down, to-east: failed }
+        say: The east region becomes unavailable. Requests routed to it fail.
+      - name: detect
+        send: page
+        source: detection
+        say: After three failed probes the monitor pages the on-call operator. It changes no routing and promotes nothing.
+      - name: decide
+        source: failover
+        say: Failover is a manual decision. West stays read-only until the operator confirms that east is unavailable.
+        choices:
+          - { label: The operator confirms promotion, play: promotion }
+  promotion:
+    title: What does the operator's confirmation do?
+    answer: >-
+      It promotes the west database so that it accepts writes, and only then switches the
+      router to west. The runbook does not establish what happened to writes that east had
+      accepted and not yet replicated: they are reconciled after recovery.
+    steps:
+      - name: promote
+        send: promote
+        set: { db-west: { label: West database (primary), status: writable } }
+        source: failover
+        say: The operator promotes the west database. It now accepts writes.
+      - name: switch
+        send: switch
+        set: { router: switched }
+        source: failover
+        say: Only then does the operator switch the traffic router to west.
+      - { name: serve, send: [requests, to-west], source: failover, say: Requests are served from west. }
+      - { name: write, send: write-west, source: failover, say: West accepts the write. }
+      - name: in-flight
+        source: in-flight
+        say: The runbook does not establish what happened to writes that east accepted and had not yet replicated. Nothing is drawn for them.
+  recovery:
+    title: How does the east region come back?
+    answer: >-
+      As a replica. Once east is healthy the operator rebuilds its database from west, and
+      traffic stays on west. Returning the primary role to east is a planned change outside
+      this runbook.
+    steps:
+      - name: after-failover
+        set:
+          api-east: down
+          db-east: down
+          to-east: failed
+          db-west: { label: West database (primary), status: writable }
+          router: switched
+        source: failover
+        say: After a failover, west is the primary and east is still unavailable.
+      - name: healthy
+        set: { api-east: healthy, db-east: healthy, to-east: { status: none }, rebuild: shown }
+        source: recovery
+        say: East becomes healthy again. Nothing reconnects by itself.
+      - name: rebuild
+        send: rebuild
+        set: { db-east: { label: East database (replica), status: read-only }, replicate: hidden, replicate-back: shown }
+        source: recovery
+        say: The operator rebuilds the east database as a read-only replica of west.
+      - { name: catch-up, send: replicate-back, source: recovery, say: West copies its writes to east until east has caught up. }
+      - name: stay
+        source: recovery
+        say: Traffic stays on west. Returning the primary role to east is a planned change, not part of this runbook.
