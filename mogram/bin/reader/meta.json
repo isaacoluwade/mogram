@@ -1,21 +1,21 @@
 {
   "script": {
-    "bytes": 1085233,
-    "gzip": 352314
+    "bytes": 1147537,
+    "gzip": 381251
   },
   "styles": {
-    "bytes": 37455,
-    "gzip": 8337
+    "bytes": 40946,
+    "gzip": 8949
   },
   "contents": {
-    "@mogram/core": 371122,
-    "react-dom": 209975,
-    "@mogram/render": 152595,
-    "@mogram/reader": 119630,
+    "@mogram/core": 468620,
+    "react-dom": 209977,
+    "@mogram/reader": 136355,
+    "@mogram/render": 100846,
     "yaml": 97775,
-    "@mogram/icons": 71110,
+    "@mogram/icons": 70936,
     "@dagrejs/dagre": 50236,
-    "react": 8481,
-    "scheduler": 3713
+    "react": 8482,
+    "scheduler": 3714
   }
 }

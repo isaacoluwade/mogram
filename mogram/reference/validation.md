@@ -12,7 +12,7 @@ the step a cautious shell refuses.
 | Step | Command                                                                 | What you get                                                                                                   |
 | ---- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | 0    | `mogram capabilities --json`                                            | Once: commands, options, words and codes this version has                                                      |
-| 1    | `mogram validate F`                                                     | Every problem with the file: code, place, message, fix                                                         |
+| 1    | `mogram validate F`                                                     | Every problem with the file, and the quality gate: code, place, message, fix                                   |
 | 2    | `mogram inspect F` and `mogram inspect F --full`                        | What the opening view and the full picture show; geometry findings; parts with no evidence; each story's steps |
 | 3    | `mogram render F --out T/overview.png` and `--full --out T/full.png`    | The picture as the reader first sees it, and with every group open                                             |
 | 4    | `mogram storyboard F --story <name> --out T/<name>`                     | One picture per step and `manifest.json` (step, caption, events, times)                                        |
@@ -39,10 +39,20 @@ the step a cautious shell refuses.
 
 ## The repair loop
 
+`validate` runs the quality gate on the opening view and on the view each story opens. When it
+fails, it prints "What to fix before this diagram can be exported", most impact first, and
+`render`, `export`, `storyboard` and `preview` refuse to write (exit 1). There is no option to
+go past it. **Fix the first finding, run `validate` again, repeat**: one fix (closing a group,
+moving a line into a layer) often clears several findings. The limits are in
+[composition](composition.md#what-a-good-first-diagram-looks-like).
+
 1. Read the code and the hint. The hint usually names the fix (`Rename it to "send"`).
 2. Fix the most serious problem first: errors, then warnings, then advisories. One cause often
    explains several messages.
-3. Run `validate` again. Repeat.
+3. Run `validate` again. Repeat. A crossing warning is not "still readable": fix it by closing
+   a group, moving a line into a layer, or merging two parts that play one role. A covered
+   label is fixed by shortening it or by showing less around it, never by deleting the label:
+   a line with no words says nothing.
 4. **The same failure twice:** stop repeating the fix. Re-read the format in
    [grammar](grammar.md), compare with an example, or change the approach (split a step, choose
    another line). If still stuck, report the concrete blocker.
@@ -64,6 +74,8 @@ the step a cautious shell refuses.
 | `HIDDEN_TARGET`                                   | A story uses a member of a layer that starts off. Take it out of the layer.                                                                                                           |
 | `STATUS_NEAR_PRESET` (warning)                    | A status word looks like a typo. Fix it, or write `{ status: <word> }`.                                                                                                               |
 | `LINT_UNCONNECTED` (advisory)                     | Connect the part to what uses it, or remove it if no question needs it.                                                                                                               |
+| `LINT_REPLY_AS_LINE` (warning)                    | An answer drawn as a second line. Take the line out and say it in the step: `reply: { <line>: <outcome> }`. Keep it only if it is a call of its own.                                  |
+| `LINT_REPEATED_PARTS` (warning)                   | The same card three times or more. Fold them into one card, or one group that opens closed, unless a question is about one of them.                                                   |
 | `GEOMETRY_CLIPPED_TEXT`, `GEOMETRY_COVERED_LABEL` | Shorten the label (detail goes in `subtitle:`) or close a group. Do not pin or resize, whatever the hint offers.                                                                      |
 | `GEOMETRY_OVERLAP`, `GEOMETRY_LINE_THROUGH_PART`  | Fewer parts open at once: close a group, move a concern into a layer. Report it if it stays.                                                                                          |
 

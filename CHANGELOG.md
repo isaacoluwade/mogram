@@ -4,6 +4,76 @@ What changed in each release of mogram (https://github.com/isaacoluwade/mogram).
 on GitHub has `mogram.zip` attached: the skill folder, for an upload or a manual install. To
 update an installed skill, run `npx skills update`, or install it again.
 
+## 0.2.0 (2027-01-02)
+
+Diagrams are arranged by a new engine and all share one look, so **an existing diagram will look
+different** when you draw it again. Nothing in your files is rewritten.
+
+**Layout.** mogram now tries many arrangements and keeps the one that reads best.
+
+- Cards stand one even gap apart, across and down, and line up with the cards around them. A
+  small diagram stays compact instead of stretching to fill the window.
+- Opening or closing a group never moves one card past another, and going back shows exactly the
+  picture you started from.
+- Lines cross and bend less, leave a card separately so you can tell them apart, and keep off
+  cards, group names and one another. Labels sit on straight runs.
+
+**Deployment pictures.** A file that says `picture: deployment` shows where things live and the
+ways in. Each question is a route with its own colour, named in the legend. `mogram arrange`
+keeps the plan in the file (`arrangement:`), so a later edit or another version of mogram leaves
+the picture as it was: what is new gets a place and nothing else moves. `--fresh` plans it again,
+`--clear` takes it out, and `--check` exits 1 when the plan is missing or out of date. A new
+example, `shop-platform`, is drawn from Terraform.
+
+**Questions.** Choosing a question dims what is off its path, moves traffic along the path in
+order, shows what each step changes, and gives the answer at once. The step-by-step walkthrough
+is behind **Step through**. Live plays every route at once in a deployment picture, and waits
+while the page is hidden.
+
+**One look.** Every part is a card, and the page is dark or light, following the viewer, with a
+switch. Red on a line always means a failure. A part with copies shows one small card for each.
+A line a question uses is always drawn when the page opens, and a line that fails in a question
+is marked there when there are four or fewer.
+
+**The skill.** Your agent now uses mogram when you ask what the architecture is, or to be shown
+how something works, without having to say "diagram". It is told to make the opening picture
+answer what you asked.
+
+**Checking.** `validate` warns when an answer is drawn as a second line instead of a `reply:`,
+and when look-alike parts are repeated. It counts every crossing: an opening view of 15 parts or
+fewer may cross once. PNG, JPEG, GIF and WebP images can be used.
+
+**Security.** If you run mogram on repositories you don't control, update.
+
+- `skill --install` could delete or replace files it had not written if the folder carried a
+  planted marker. It now touches only files that still match what it wrote, and never follows a
+  path or link out of the skill folder.
+- An SVG icon in a project could make `render` read an image file from your disk into the
+  picture. Every SVG from a project is now cleaned first.
+
+**When you update**
+
+- These are now read and ignored, each with an advisory saying what to take out: `theme:`,
+  `nodes:`, hand-styled lines (`color:`, `line:`, `width:`, `arrows:` and the rest), `step:`
+  badges, `page:`, `background:`, `grid:`, `scenes:`, `motion:`, `capacity:`, `traffic:`,
+  `tours:`, `notes:`, `controls:`, `link:`, `opens:`, `deck:` and `concept:`.
+- A few crowded diagrams that passed before can now be refused, or the other way round. Run
+  `validate` after updating.
+
+**Known limits.** Very busy diagrams can still have lines that bend twice or run close together,
+and some pictures leave a corner empty. Reads and writes share one colour.
+
+**Also in this release**
+
+- `validate` warns (`TEXT_CUT_BY_COMMENT`) when an unquoted title, caption, label or note is cut
+  short by a `#` that YAML reads as the start of a comment, and shows the line quoted.
+- A status other than `failed` on a line now warns (`STATUS_NOT_SHOWN`): only `failed` is drawn
+  on a line; put other statuses on the part they describe.
+- Stories may be called `normal` or `decorations`.
+- The skill's pages say to quote any text containing `#`, to keep statuses and outcomes to one
+  word, and to write long steps one key per line, and show how to run the program from a shell
+  function rather than a variable (zsh does not split variables).
+
 ## 0.1.0 (2026-12-29)
 
 The first release.

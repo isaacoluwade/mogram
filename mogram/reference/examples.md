@@ -35,3 +35,11 @@ as a layer that starts off. Copy the nesting and the closed opening view. Do not
 of `sources:`: it is a reference design, not drawn from a repository, and yours must cite what
 you read. Its `card:` texts are fine for a reference design; in a repository diagram, say only
 what a source shows.
+
+**[shop-platform](../examples/shop-platform/mogram.yaml)**: a deployment picture (`picture:
+deployment`) drawn from Terraform alone, so every source is `declared`. Copy the groups for every
+network and subnet the code declares, one story per way in or out (shoppers, staff, the payment
+that leaves the VPC, the logs), steps with no caption where the path says it all and one caption
+where it says something the path can't, and the `arrangement:` that `mogram arrange` wrote once
+the picture looked right. Do not copy its parts into another platform: each comes from its own
+configuration.

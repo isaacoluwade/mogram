@@ -46,8 +46,14 @@ stories:
       stays read-only until the operator confirms promotion. The runbook does not establish what
       happened to writes that east had accepted and not yet replicated.
     steps:
-      - { name: normal, send: [requests, to-east], source: topology, say: Requests go to the east region. }
-      - { name: replicating, send: [write-east, replicate], source: topology, say: East accepts the write and copies it to west a little later. }
+      - name: normal
+        send: [requests, to-east]
+        source: topology
+        say: Requests go to the east region.
+      - name: replicating
+        send: [write-east, replicate]
+        source: topology
+        say: East accepts the write and copies it to west a little later.
       - name: outage
         set: { api-east: down, db-east: down, to-east: failed }
         say: The east region becomes unavailable. Requests routed to it fail.
@@ -59,7 +65,8 @@ stories:
         source: failover
         say: Failover is a manual decision. West stays read-only until the operator confirms that east is unavailable.
         choices:
-          - { label: The operator confirms promotion, play: promotion }
+          - label: The operator confirms promotion
+            play: promotion
   promotion:
     title: What does the operator's confirmation do?
     answer: >-
@@ -77,8 +84,14 @@ stories:
         set: { router: switched }
         source: failover
         say: Only then does the operator switch the traffic router to west.
-      - { name: serve, send: [requests, to-west], source: failover, say: Requests are served from west. }
-      - { name: write, send: write-west, source: failover, say: West accepts the write. }
+      - name: serve
+        send: [requests, to-west]
+        source: failover
+        say: Requests are served from west.
+      - name: write
+        send: write-west
+        source: failover
+        say: West accepts the write.
       - name: in-flight
         source: in-flight
         say: The runbook does not establish what happened to writes that east accepted and had not yet replicated. Nothing is drawn for them.
@@ -107,7 +120,10 @@ stories:
         set: { db-east: { label: East database (replica), status: read-only }, replicate: hidden, replicate-back: shown }
         source: recovery
         say: The operator rebuilds the east database as a read-only replica of west.
-      - { name: catch-up, send: replicate-back, source: recovery, say: West copies its writes to east until east has caught up. }
+      - name: catch-up
+        send: replicate-back
+        source: recovery
+        say: West copies its writes to east until east has caught up.
       - name: stay
         source: recovery
         say: Traffic stays on west. Returning the primary role to east is a planned change, not part of this runbook.

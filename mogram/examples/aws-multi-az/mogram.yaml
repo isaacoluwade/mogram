@@ -67,7 +67,7 @@ connections:
   call-b: { from: web-b, to: api-b, kind: request }
   sql-a: { from: api-a, to: db-primary, kind: request, label: SQL }
   sql-b: { from: api-b, to: db-primary, kind: request, label: SQL }
-  sql-standby: { from: api-b, to: db-standby, kind: request, label: SQL, show: hidden }
+  sql-standby: { from: api-b, to: db-standby, kind: request, label: SQL, show: hidden, standby: true }
   replication: { from: db-primary, to: db-standby, kind: replicate, label: Replication }
   egress-a: { from: app-a, to: nat-a, kind: request, label: Outbound }
   egress-b: { from: app-b, to: nat-b, kind: request, label: Outbound }
@@ -88,17 +88,31 @@ stories:
       task, which queries the primary database. The primary copies each write to the standby
       in the other zone before it commits.
     steps:
-      - { name: lookup, send: lookup, say: The browser asks Route 53 for the app's address. }
-      - { name: address, reply: { lookup: address }, say: Route 53 answers with the load balancer's address. }
-      - { name: https, send: https, say: The request arrives at the firewall. }
-      - { name: forward, send: forward, say: The firewall passes it to the load balancer. }
+      - name: lookup
+        send: lookup
+        say: The browser asks Route 53 for the app's address.
+      - name: address
+        reply: { lookup: address }
+        say: Route 53 answers with the load balancer's address.
+      - name: https
+        send: https
+        say: The request arrives at the firewall.
+      - name: forward
+        send: forward
+        say: The firewall passes it to the load balancer.
       - name: pick
         send: to-web-a
         illustrative: true
         say: The load balancer picks a healthy web task in either zone. Zone A is shown.
-      - { name: call, send: call-a, say: The web task calls the API task beside it. }
-      - { name: query, send: sql-a, say: The API task queries the primary database. }
-      - { name: copy, send: replication, say: The primary copies the write to the standby before it commits. }
+      - name: call
+        send: call-a
+        say: The web task calls the API task beside it.
+      - name: query
+        send: sql-a
+        say: The API task queries the primary database.
+      - name: copy
+        send: replication
+        say: The primary copies the write to the standby before it commits.
   zone-loss:
     title: What happens when Availability Zone A is lost?
     answer: >-
@@ -112,7 +126,9 @@ stories:
       - name: reroute
         send: [https, forward]
         say: Requests still arrive at the firewall and the load balancer, which span both zones.
-      - { name: zone-b, send: to-web-b, say: The load balancer sends every request to zone B. }
+      - name: zone-b
+        send: to-web-b
+        say: The load balancer sends every request to zone B.
       - name: promote
         set:
           db-standby: { label: RDS primary (promoted), status: promoted }
@@ -120,4 +136,6 @@ stories:
           sql-standby: shown
           replication: hidden
         say: RDS promotes the standby and repoints the database endpoint to it.
-      - { name: serve, send: [call-b, sql-standby], say: The API task in zone B queries the promoted database. }
+      - name: serve
+        send: [call-b, sql-standby]
+        say: The API task in zone B queries the promoted database.

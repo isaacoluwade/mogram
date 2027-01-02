@@ -34,8 +34,10 @@ A step is one consequential thing, with a `name:` and a caption (`say:`).
 - **Outcomes are the code's words**: `"201"`, `accepted`, `error`, `declined`. Quote numbers.
 - **A status word** is any short word (`committed`, `writable`). One that is a letter or two
   from a built-in word warns (`saved` is near `faded`): write it as `db: { status: saved }`.
-- **A caption with a comma** inside `{ … }` must be quoted (`say: "Five run, three are ready."`)
-  or the step written on lines of its own, as `declined` is below. Otherwise YAML splits it.
+- **Write steps in block style** (one key per line), and **quote any caption containing `,`
+  `:` or `#`** (`say: "Five run, three are ready."`). A title or caption with ` #` in it (a
+  Slack channel, an issue number) needs quotes even on a line of its own: YAML drops everything
+  from ` #` on, without a warning.
 - **Failures mark the line, not the part.** A failed call is `reply: { charge: error }` with
   `set: { charge: failed }`: the provider is not down, one call failed. Set a part `down` only
   when the part itself is unavailable (an outage). `failed` is the only status a line shows; any
@@ -90,20 +92,33 @@ stories:
       Yes. The API waits for the provider to accept the charge, then saves the order, then
       answers 201.
     steps:
-      - { name: pay, send: checkout, say: The browser submits the basket. }
-      - { name: charge, send: charge, say: The API asks the provider to charge the card and waits. }
+      - name: pay
+        send: checkout
+        say: The browser submits the basket.
+      - name: charge
+        send: charge
+        say: The API asks the provider to charge the card and waits.
       - name: accepted
         reply: { charge: accepted }
         say: The charge is accepted. Nothing is saved yet.
-      - { name: save, send: save, set: { db: committed }, say: Only now is the order saved. }
-      - { name: answer, reply: { checkout: "201" }, say: The browser sees the order confirmed. }
+      - name: save
+        send: save
+        set: { db: committed }
+        say: Only now is the order saved.
+      - name: answer
+        reply: { checkout: "201" }
+        say: The browser sees the order confirmed.
   declined:
     title: What happens when the card is declined?
     answer: >-
       Nothing is saved and the browser gets 402. Nothing in this code retries the charge.
     steps:
-      - { name: pay, send: checkout, say: The browser submits the basket. }
-      - { name: charge, send: charge, say: The API asks the provider to charge the card. }
+      - name: pay
+        send: checkout
+        say: The browser submits the basket.
+      - name: charge
+        send: charge
+        say: The API asks the provider to charge the card.
       - name: declined
         reply: { charge: declined }
         set: { charge: failed }

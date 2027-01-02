@@ -20,6 +20,13 @@ stories:
     title: When is a note saved?
     answer: Before the API answers. It commits the insert, then returns 201.
     steps:
-      - { name: ask, send: save-note, say: The browser sends a new note. }
-      - { name: insert, send: insert, set: { db: committed }, say: The API inserts the note and commits. }
-      - { name: answer, reply: { save-note: "201" }, say: The API answers 201 once the note is saved. }
+      - name: ask
+        send: save-note
+        say: The browser sends a new note.
+      - name: insert
+        send: insert
+        set: { db: committed }
+        say: The API inserts the note and commits.
+      - name: answer
+        reply: { save-note: "201" }
+        say: The API answers 201 once the note is saved.

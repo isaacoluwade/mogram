@@ -33,6 +33,12 @@ changed: a reordered commit or a swallowed error changes the answer, not the top
 
 ## 4. Edit narrowly
 
+- **A deployment picture keeps its floor plan** (`arrangement:`, written by `mogram arrange`).
+  Leave it alone while you edit: what you add gets a place and nothing else moves. When
+  `validate` warns `ARRANGEMENT_STALE` or `mogram arrange <file> --check` exits 1, look at the
+  picture, then run `mogram arrange <file>` to keep the new one. Run `mogram arrange <file>
+--fresh` only when a person asks for a new composition.
+
 - **Keep names.** A part, line or story that still means the same thing keeps its name, even if
   its label, group or source changes. Identity is the name: renaming it makes the diff show a
   remove and an add.

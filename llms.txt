@@ -2,7 +2,7 @@
 
 > Architecture diagrams your coding agent writes from your code: a `mogram.yaml` with evidence for every claim, checked and drawn by an offline program, and exported as one HTML file a reader explores and plays one question at a time. Apache-2.0.
 
-Version: 0.1.0
+Version: 0.2.0
 Repository: https://github.com/isaacoluwade/mogram
 
 ## Install for the user

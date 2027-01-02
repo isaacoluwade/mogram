@@ -1,0 +1,99 @@
+mogram: 1
+id: shop-platform
+name: Shop platform on AWS
+description: Where the shop runs in its VPC, and every way traffic gets in and out.
+picture: deployment
+
+sources:
+  vpc: { path: infra/network.tf, section: aws_vpc, lines: 3-5, status: declared }
+  subnets: { path: infra/network.tf, section: aws_subnet, lines: 7-20, status: declared }
+  lb: { path: infra/network.tf, section: aws_lb, lines: 22-25, status: declared }
+  nat: { path: infra/network.tf, section: aws_nat_gateway, lines: 27-29, status: declared }
+  vpn: { path: infra/network.tf, section: aws_ec2_client_vpn_endpoint, lines: 31-38, status: declared }
+  cdn: { path: infra/app.tf, section: aws_cloudfront_distribution, lines: 3-8, status: declared }
+  web: { path: infra/app.tf, section: aws_ecs_service, lines: 10-18, status: declared }
+  worker: { path: infra/app.tf, section: aws_ecs_service, lines: 20-25, status: declared }
+  queue: { path: infra/app.tf, section: aws_sqs_queue, lines: 27-29, status: declared }
+  db: { path: infra/app.tf, section: aws_rds_cluster, lines: 31-34, status: declared }
+  cache: { path: infra/app.tf, section: aws_elasticache_cluster, lines: 36-39, status: declared }
+  logs: { path: infra/app.tf, section: aws_cloudwatch_log_group, lines: 41-43, status: declared }
+  pay: { path: infra/app.tf, section: locals, lines: 45-48, status: declared }
+
+containers:
+  vpc: { type: network, label: Shop VPC, source: vpc }
+  public: { type: public-subnet, label: Public subnet, in: vpc, source: subnets }
+  app: { type: private-subnet, label: App subnet, in: vpc, source: subnets }
+  data: { type: private-subnet, label: Data subnet, in: vpc, source: subnets }
+
+components:
+  shoppers: { type: users, label: Shoppers, external: true }
+  staff: { type: user, label: Support staff, external: true }
+  cdn: { type: cdn, label: CloudFront, source: cdn }
+  lb: { type: load-balancer, label: Load balancer, in: public, source: lb }
+  nat: { type: gateway, label: NAT gateway, in: public, source: nat }
+  vpn: { type: lock, label: Client VPN, in: app, source: vpn }
+  web: { type: web-app, label: Shop, subtitle: shop-web on ECS, in: app, source: web }
+  worker: { type: worker, label: Order worker, in: app, source: worker }
+  orders-queue: { type: queue, label: Orders queue, in: app, source: queue }
+  db: { type: database, label: Orders, subtitle: Aurora, in: data, source: db }
+  cache: { type: cache, label: Sessions, subtitle: Redis, in: data, source: cache }
+  paycore: { type: payment, label: Paycore, external: true }
+  logs: { type: log, label: CloudWatch logs, source: logs }
+
+connections:
+  browse: { from: shoppers, to: cdn, kind: request, source: cdn }
+  origin: { from: cdn, to: lb, kind: request, source: cdn }
+  serve: { from: lb, to: web, kind: request, source: web }
+  session: { from: web, to: cache, kind: read, source: cache }
+  save: { from: web, to: db, kind: write, source: db }
+  dial: { from: staff, to: vpn, kind: request, source: vpn }
+  admin: { from: vpn, to: web, kind: request, source: vpn }
+  enqueue: { from: web, to: orders-queue, kind: publish, source: queue }
+  take: { from: orders-queue, to: worker, kind: deliver, source: worker }
+  egress: { from: worker, to: nat, kind: request, source: nat }
+  charge: { from: nat, to: paycore, kind: request, source: pay }
+  ship-logs: { from: web, to: logs, kind: publish, source: logs }
+
+stories:
+  shopper:
+    title: How does a shopper reach the shop?
+    answer: Through CloudFront and the load balancer in the public subnet; the shop runs in the app subnet.
+    steps:
+      - send: browse
+      - send: origin
+      - send: serve
+      - send: [session, save]
+  support:
+    title: How do support staff get in?
+    answer: Over the client VPN, which opens straight into the app subnet. Never through the public site.
+    steps:
+      - send: dial
+      - send: admin
+  payment:
+    title: How does a payment leave the VPC?
+    answer: The order worker calls Paycore out through the NAT gateway. Nothing else in the VPC calls out.
+    steps:
+      - send: enqueue
+      - send: take
+      - send: egress
+      - name: charge
+        send: charge
+        say: The only call that leaves the VPC for the internet.
+  logging:
+    title: Where do the shop's logs go?
+    answer: To one CloudWatch log group.
+    steps:
+      - send: ship-logs
+arrangement:
+  grid:
+    - shoppers  .        .             logs   .
+    - cdn       lb       .             web    db
+    - .         .        orders-queue  .      cache
+    - .         nat      worker        vpn    .
+    - .         paycore  .             staff  .
+  closed:
+    vpc: [1, 1]
+    public: [1, 1]
+    app: [3, 1]
+    data: [4, 1]
+  gap: 56

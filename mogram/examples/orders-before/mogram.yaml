@@ -25,19 +25,42 @@ stories:
       After the mail provider answers. The API saves the order, asks the provider to send the
       receipt and waits for its answer before it returns 201.
     steps:
-      - { name: submit, send: submit-order, say: The customer submits an order. }
-      - { name: save, send: commit, set: { db: committed }, say: The order is now saved. }
-      - { name: request-mail, send: send, say: The API asks the mail provider for a receipt and waits. }
-      - { name: accepted, reply: { send: accepted }, say: Provider acceptance does not confirm inbox delivery. }
-      - { name: respond, reply: { submit-order: "201" }, say: The API returns HTTP 201. }
+      - name: submit
+        send: submit-order
+        say: The customer submits an order.
+      - name: save
+        send: commit
+        set: { db: committed }
+        say: The order is now saved.
+      - name: request-mail
+        send: send
+        say: The API asks the mail provider for a receipt and waits.
+      - name: accepted
+        reply: { send: accepted }
+        say: Provider acceptance does not confirm inbox delivery.
+      - name: respond
+        reply: { submit-order: "201" }
+        say: The API returns HTTP 201.
   mail-error:
     title: What happens if the mail provider fails?
     answer: >-
       The order stays saved and the API still returns 201. An email error does not roll back the
       order, and nothing in this code sends the receipt again.
     steps:
-      - { name: submit, send: submit-order, say: The customer submits an order. }
-      - { name: save, send: commit, set: { db: committed }, say: The order is saved. }
-      - { name: request-mail, send: send, say: The API asks the mail provider for a receipt and waits. }
-      - { name: failed, reply: { send: error }, set: { send: failed }, say: The provider returns an error. The committed order is not rolled back. }
-      - { name: respond, reply: { submit-order: "201" }, say: HTTP 201 still returns. Nothing in this code sends the receipt again. }
+      - name: submit
+        send: submit-order
+        say: The customer submits an order.
+      - name: save
+        send: commit
+        set: { db: committed }
+        say: The order is saved.
+      - name: request-mail
+        send: send
+        say: The API asks the mail provider for a receipt and waits.
+      - name: failed
+        reply: { send: error }
+        set: { send: failed }
+        say: The provider returns an error. The committed order is not rolled back.
+      - name: respond
+        reply: { submit-order: "201" }
+        say: HTTP 201 still returns. Nothing in this code sends the receipt again.

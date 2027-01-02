@@ -42,13 +42,19 @@ stories:
       No. The API stops when the bucket refuses the write and answers 500. Nothing in this code
       retries the upload.
     steps:
-      - { name: upload, send: send-photo, say: The user uploads a photo. }
-      - { name: store, send: store, say: The API writes the original to the bucket. }
+      - name: upload
+        send: send-photo
+        say: The user uploads a photo.
+      - name: store
+        send: store
+        say: The API writes the original to the bucket.
       - name: refused
         reply: { store: error }
         set: { store: failed }
         say: The bucket refuses the write. No resize job is queued.
-      - { name: respond, reply: { send-photo: "500" }, say: The user sees the upload fail. }
+      - name: respond
+        reply: { send-photo: "500" }
+        say: The user sees the upload fail.
 ```
 
 ## The rules that matter
@@ -74,16 +80,19 @@ stories:
   events land. A line can be named once in a step. `illustrative: true` says the order shown is
   one of several that could happen.
 - **Set.** One word is enough: a state (`db: down`) or any other short word as a status
-  (`db: committed`). A line with the status `failed` is drawn as a failed interaction: it marks
+  (`db: committed`). Statuses and reply outcomes are single words with no spaces (`not-ok`,
+  `event-failed`); the sentence belongs in `say:`. A line with the status `failed` is drawn as a failed interaction: it marks
   that line only, not the part at its end. Any other status shows only on a part (on a line it
   gets the warning `STATUS_NOT_SHOWN`), so put "unacknowledged" or "charged" on the part it
   describes.
-- **A step too long for one line** is clearer as a block map, one key per line, like `refused`
-  below. A `{ … }` wrapped over several lines is easy to break.
+- **Write steps in block style**, one key per line, as every example here does. Never `- { … }`
+  on one line: a comma in its caption splits it, and `validate` stops you.
 - **Groups.** `type:` on a container says what kind of boundary it is, from the list below
   (`region`, `network`, `cluster`…); left out, it is a plain `box`.
-- **Quote a caption with `: ` or `, ` in it** when it is written inside `{ … }`: `say: "It
-fails: nothing retries."`. Unquoted, the step reads as something else and `validate` says so.
+- **Quote any caption containing `,` `:` or `#`**: `say: "It fails: nothing retries."`.
+- **Quote any text with ` #` in it**, anywhere: `title: "How does a push reach #deploys?"`.
+  Unquoted, YAML reads the rest as a comment, so the title silently ends at "reach" and nothing
+  warns you.
 - **No coordinates, no styling.** mogram lays out and draws everything in one look: no `theme:`,
   colours, `step:` badges or legend wording. `layout:` is only for a pin a person asked for.
 - **The review record** (`reviewed: { at: <commit> }`) is written by `mogram reviewed`, never by
@@ -121,7 +130,9 @@ stories:
     title: What does placing an order call?
     answer: Stock and payments, at the same time. The order fails if either refuses.
     steps:
-      - { name: enter, send: enter, say: The gateway passes the order to checkout. }
+      - name: enter
+        send: enter
+        say: The gateway passes the order to checkout.
       - name: fan-out
         send: [reserve, charge]
         say: Checkout reserves stock and charges the card together.
@@ -129,7 +140,10 @@ stories:
         reply: [{ reserve: accepted }, { charge: declined }]
         set: { charge: failed }
         say: The card is declined.
-      - { name: answer, reply: { enter: "402" }, pace: slow, say: Checkout answers 402. }
+      - name: answer
+        reply: { enter: "402" }
+        pace: slow
+        say: Checkout answers 402.
 ```
 
 - A `tier` is a band, for a diagram where every part is in exactly one tier and the flow goes one
@@ -160,12 +174,15 @@ stories:
     title: What happens when a charge is declined?
     answer: The shop asks the person whether to try again. Nothing retries on its own.
     steps:
-      - { name: charge, send: charge, say: The shop charges the card. }
+      - name: charge
+        send: charge
+        say: The shop charges the card.
       - name: declined
         reply: { charge: declined }
         say: "The gateway declines: the shop asks what to do." # quoted: it holds ": "
         choices:
-          - { label: Try again later, play: later }
+          - label: Try again later
+            play: later
   later:
     title: What does trying again later do?
     answer: A second worker starts and retries the charge once it is ready.
@@ -209,7 +226,7 @@ views:
 
 `mogram export <file> --restricted public --format html --out public.html` (or `render`) writes
 a file rebuilt from that view alone: what the view leaves out is not in it at all, with
-everything inside it, every line that reaches it, every story, scene, tour and note that uses it,
+everything inside it, every line that reaches it, every story that uses it,
 every source only it cites, its card files, the other views and every comment. When something
 kept would explain less than it says without it (a kept story offering a choice into one that
 goes), nothing is written and the command says which. A plain export, and `--view`, carry the
@@ -226,9 +243,9 @@ whole file: a view there only chooses how it opens.
 
 | `kind` | Means | A step can `send` along it |
 | --- | --- | --- |
-| `request` | A call that waits for an answer. | yes |
+| `request` | A call to a service that works out an answer. | yes |
 | `response` | An answer sent back to a caller. | yes |
-| `read` | Reads stored data. | yes |
+| `read` | Reads stored data: a database, a cache, a bucket. | yes |
 | `write` | Changes stored data. | yes |
 | `publish` | An asynchronous handoff; the sender does not wait. | yes |
 | `deliver` | Hands a queued item to the part that processes it. | yes |
@@ -253,18 +270,18 @@ whole file: a view there only chooses how it opens.
 
 ### Keys
 
-- Sections: `styles`, `sources`, `containers`, `components`, `shapes`, `groups`, `connections`, `views`, `layers`, `scenes`, `stories`, `controls`, `tours`, `notes`, `layout`
-- Settings, at the top of the file: `mogram`, `id`, `name`, `description`, `concept`, `deck`, `theme`, `page`, `background`, `grid`, `libraries`, `ports`, `data`, `legend`, `nodes`, `live`, `reviewed`
-- A part (under `components:`): `type`, `style`, `label`, `in`, `state`, `intensity`, `speed`, `color`, `card`, `opens`, `link`, `data`, `show`, `mark`, `on`, `along`, `cell`, `like`, `category`, `subtitle`, `step`, `external`, `source`, `scale`, `capacity`, `routing`, `hit`, `queue`
-- A group (under `containers:`): `type`, `style`, `label`, `in`, `state`, `rollup`, `color`, `card`, `icon`, `link`, `data`, `show`, `mark`, `layout`, `gap`, `columns`, `category`, `step`, `source`
-- A line (under `connections:`): `from`, `to`, `style`, `flow`, `label`, `direction`, `speed`, `density`, `route`, `color`, `arrows`, `arrow_size`, `line`, `width`, `corners`, `jumps`, `backup_for`, `card`, `link`, `data`, `traffic`, `share`, `show`, `category`, `step`, `kind`, `source`
+- Sections: `styles`, `sources`, `containers`, `components`, `shapes`, `groups`, `connections`, `views`, `layers`, `stories`, `layout`
+- Settings, at the top of the file: `mogram`, `id`, `name`, `description`, `libraries`, `data`, `legend`, `picture`, `live`, `reviewed`, `arrangement`
+- A part (under `components:`): `type`, `style`, `label`, `in`, `state`, `color`, `card`, `data`, `show`, `mark`, `on`, `along`, `cell`, `like`, `category`, `subtitle`, `external`, `source`, `scale`
+- A group (under `containers:`): `type`, `style`, `label`, `in`, `state`, `rollup`, `color`, `card`, `icon`, `data`, `show`, `mark`, `layout`, `gap`, `columns`, `category`, `source`
+- A line (under `connections:`): `from`, `to`, `label`, `direction`, `route`, `backup_for`, `failure`, `standby`, `card`, `data`, `show`, `kind`, `source`
 - A source: `path`, `symbol`, `section`, `lines`, `revision`, `status`
 - A view: `title`, `description`, `collapsed`, `layers`
 - A layer: `label`, `members`, `shown`
 - A story written as a map: `title`, `answer`, `steps`
-- A step: `say`, `set`, `focus`, `zoom`, `hold`, `pace`, `name`, `rewind`, `choices`, `when`, `script`, `send`, `reply`, `illustrative`, `source`
-- A line of a step's `set`: `state`, `flow`, `traffic`, `share`, `hit`, `copies`, `size`, `show`, `label`, `tone`, `mark`, `in`, `on`, `cell`, `along`, `status`, `ready`
-- Read in older files only, never drawn (`validate` advises taking them out): `motion`
+- A step: `say`, `set`, `focus`, `zoom`, `hold`, `pace`, `name`, `rewind`, `choices`, `when`, `send`, `reply`, `illustrative`, `source`
+- A line of a step's `set`: `state`, `flow`, `copies`, `show`, `label`, `tone`, `mark`, `in`, `on`, `cell`, `along`, `status`, `ready`
+- Read in older files only, changing nothing (`validate` advises taking them out): `arrow_size`, `arrows`, `background`, `capacity`, `category`, `color`, `concept`, `controls`, `corners`, `deck`, `density`, `flow`, `grid`, `hit`, `intensity`, `jumps`, `line`, `link`, `motion`, `nodes`, `notes`, `opens`, `page`, `ports`, `queue`, `routing`, `scenes`, `script`, `share`, `size`, `speed`, `step`, `style`, `theme`, `tours`, `traffic`, `width`
 
 ### Words
 

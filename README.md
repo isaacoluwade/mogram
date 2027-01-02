@@ -23,7 +23,7 @@ The YAML stays in your repository, so the diagram is reviewed, diffed and kept c
 
 ## Quick start
 
-**Current version:** `0.1.0`. See the [changelog](CHANGELOG.md).
+**Current version:** `0.2.0`. See the [changelog](CHANGELOG.md).
 
 You need Node 20.19 or later for mogram itself, and an AI coding agent that can read files and
 run commands.
